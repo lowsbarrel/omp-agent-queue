@@ -1,0 +1,19 @@
+{
+	"name": "omp-agent-queue",
+	"version": "0.1.0",
+	"description": "One heavy check at a time, whatever your coding agents start: a machine-wide queue for omp on macOS.",
+	"license": "MIT",
+	"type": "module",
+	"private": true,
+	"engines": {
+		"node": ">=22.18"
+	},
+	"scripts": {
+		"test": "bun test"
+	},
+	"omp": {
+		"extensions": [
+			"./index.ts"
+		]
+	}
+}
