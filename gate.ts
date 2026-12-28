@@ -14,7 +14,8 @@ const WAIT = `
 exec 9<>"$1" || exit 75
 if ! lockf -s -t 0 9; then
 	echo "agent-queue: waiting for [$(cat "$1")]. Queued, it starts by itself: do not kill or retry." >&2
-	lockf 9 || exit 75
+	# lockf without -t 0 spins on a file descriptor and burns a whole core.
+	until lockf -s -t 0 9; do sleep 1; done
 fi
 echo "$2" >"$1"
 shift 2

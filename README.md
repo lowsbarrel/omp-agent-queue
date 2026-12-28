@@ -19,7 +19,7 @@ Needs macOS, and tools that run on Bun: `bunx --bun vitest`, not `vitest`, which
 | `check` | `svelte-check`, `vitest`, `tsc`, `eslint`, `knip`, `jest`, `depcruise`, `vite build` |
 | `browser` | `playwright test`, apart because a suite can run for an hour |
 
-Whoever waits starts as soon as the lane is free, in no particular order. Dev servers and watch modes never wait, nor does what you start from your own terminal. Native tools (`cargo`, `oxlint`, `bun check`) and `bun test` are not queued.
+Whoever waits starts within a second of the lane being free, in no particular order. Dev servers and watch modes never wait, nor does what you start from your own terminal. Native tools (`cargo`, `oxlint`, `bun check`) and `bun test` are not queued.
 
 ## How it works
 
