@@ -10,7 +10,7 @@ git clone https://github.com/lowsbarrel/omp-agent-queue ~/.omp/agent/extensions/
 
 Restart omp. To remove it, delete the folder and restart omp.
 
-Needs macOS and Node 22.18 or later: **an older Node started by omp fails on the TypeScript preload.** Clone it as above: Node does not run TypeScript from inside `node_modules`.
+Needs macOS, and tools that run on Bun: `bunx --bun vitest`, not `vitest`, which its first line hands to Node. **What runs on Node is not queued.** Tried with Bun 1.4.2 and 1.5.0.
 
 ## What waits
 
@@ -23,7 +23,7 @@ Whoever waits starts as soon as the lane is free, in no particular order. Dev se
 
 ## How it works
 
-1. The extension puts `gate.ts` in `NODE_OPTIONS` and `BUN_OPTIONS`, so every Node or Bun process an agent starts loads it first, also from `eval` or deep inside a package script.
+1. The extension puts `gate.ts` in `BUN_OPTIONS`, so every Bun process an agent starts loads it first, also from `eval` or deep inside a package script.
 2. If the process is one of the tools above, it replaces itself with a shell that takes a `lockf` lock in `~/.cache/agent-queue`. While it waits it holds a few MB, and tells the agent who it waits for.
 3. With the lock, the shell replaces itself with the tool: same PID, same exit code. When that process ends, however it ends, the kernel drops the lock.
 

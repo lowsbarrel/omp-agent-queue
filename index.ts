@@ -6,14 +6,9 @@ const HEAVY = /\b(vitest|svelte-check|tsc|eslint|knip|jest|depcruise|playwright|
 
 export default function (pi: ExtensionAPI) {
 	pi.setLabel('Agent queue');
-	for (const [name, flag] of [
-		['NODE_OPTIONS', '--require'],
-		['BUN_OPTIONS', '--preload']
-	]) {
-		const now = process.env[name] ?? '';
-		// The factory runs again for every subagent.
-		if (!now.includes(GATE)) process.env[name] = `${now} ${flag}=${GATE}`.trim();
-	}
+	const now = process.env.BUN_OPTIONS ?? '';
+	// The factory runs again for every subagent.
+	if (!now.includes(GATE)) process.env.BUN_OPTIONS = `${now} --preload=${GATE}`.trim();
 
 	// Time in the queue counts against the tool deadline (bash 300 s, eval 30 s).
 	pi.on('tool_call', (event) => {

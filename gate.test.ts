@@ -20,15 +20,14 @@ console.log(child.pid);
 process.stdin.resume().on('end', () => { try { child.kill(); } catch {} process.exit(Number(process.argv.at(-1))); });`
 		);
 	const { AGENT_QUEUE_HELD: _, ...outside } = process.env;
-	return (runtime: 'node' | 'bun', tool: string, ...args: string[]) => {
-		const child = Bun.spawn([runtime, join(bin, tool), ...args], {
+	return (tool: string, ...args: string[]) => {
+		const child = Bun.spawn(['bun', join(bin, tool), ...args], {
 			stdin: 'pipe',
 			stdout: 'pipe',
 			stderr: 'pipe',
 			env: {
 				...outside,
 				AGENT_QUEUE_DIR: dir,
-				NODE_OPTIONS: `--require=${GATE}`,
 				BUN_OPTIONS: `--preload=${GATE}`
 			}
 		});
@@ -38,11 +37,11 @@ process.stdin.resume().on('end', () => { try { child.kill(); } catch {} process.
 	};
 }
 
-test('node and bun checks take turns, say who they wait for and keep their exit code', async () => {
+test('checks take turns, say who they wait for and keep their exit code', async () => {
 	const run = sandbox();
-	const a = run('node', 'vitest', 'run', '3');
+	const a = run('vitest', 'run', '3');
 	await a.started();
-	const b = run('bun', 'svelte-check', '4');
+	const b = run('svelte-check', '4');
 	expect(await b.waiting()).toContain('vitest run 3');
 	a.child.stdin.end();
 	expect(await a.child.exited).toBe(3);
@@ -53,21 +52,21 @@ test('node and bun checks take turns, say who they wait for and keep their exit 
 
 test('a browser suite does not hold back checks', async () => {
 	const run = sandbox();
-	const a = run('node', 'playwright', 'test', '0');
+	const a = run('playwright', 'test', '0');
 	await a.started();
-	const b = run('node', 'vitest', 'run', '0');
+	const b = run('vitest', 'run', '0');
 	expect(await b.started()).not.toBe('');
 	expect(a.child.exitCode).toBeNull();
 	for (const { child } of [a, b]) child.stdin.end();
 	await Promise.all([a.child.exited, b.child.exited]);
 });
 
-test.each(['node', 'bun'] as const)('a killed %s check frees the lane while its child lives on', async (runtime) => {
+test('a killed check frees the lane while its child lives on', async () => {
 	const run = sandbox();
-	const a = run(runtime, 'vitest', 'run', '0');
+	const a = run('vitest', 'run', '0');
 	const orphan = Number(await a.started());
 	a.child.kill('SIGKILL');
-	const b = run('node', 'vitest', 'run', '0');
+	const b = run('vitest', 'run', '0');
 	expect(await b.started()).not.toBe('');
 	process.kill(orphan);
 	b.child.stdin.end();

@@ -1,4 +1,4 @@
-// Preloaded into every node/bun process an agent starts. Heavy tools wait for their lane, then replace themselves:
+// Preloaded into every Bun process an agent starts. Heavy tools wait for their lane, then replace themselves:
 // same PID, same exit code, and the kernel drops the lock when the process dies.
 import { mkdirSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -34,8 +34,7 @@ export function laneOf(script: string, args: string[]): 'browser' | 'check' | nu
 const [, script = '', ...args] = process.argv;
 const lane = isMainThread && process.env.AGENT_QUEUE_HELD !== '1' ? laneOf(script, args) : null;
 if (lane) {
-	// Without execve (Windows, Node before 22.15) the queue cannot work: say so instead of running unqueued.
-	if (!process.execve) throw new Error('agent-queue needs process.execve: macOS and Node 22.18 or later');
+	if (!process.execve) throw new Error('agent-queue needs macOS and a Bun with process.execve');
 	const dir = process.env.AGENT_QUEUE_DIR ?? join(homedir(), '.cache/agent-queue');
 	mkdirSync(dir, { recursive: true });
 	const label = `${process.pid} ${process.cwd()}: ${script.split('/').pop()} ${args.join(' ')}`;
