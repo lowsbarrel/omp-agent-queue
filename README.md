@@ -19,7 +19,7 @@ Needs macOS, and tools that run on Bun: `bunx --bun vitest`, not `vitest`, which
 | `check` | `svelte-check`, `vitest`, `tsc`, `eslint`, `knip`, `jest`, `depcruise`, `vite build` |
 | `browser` | `playwright test`, apart because a suite can run for an hour |
 
-Whoever waits starts within a second of the lane being free, in no particular order. Dev servers and watch modes never wait, nor does what you start from your own terminal. Native tools (`cargo`, `oxlint`, `bun check`) and `bun test` are not queued.
+Whoever waits starts within a second of the lane being free, in no particular order. Dev servers and watch modes never wait, nor does what you start from your own terminal. Native tools (`cargo`, `oxlint`, `bun check`, `svelte-check-native`) and `bun test` are not queued.
 
 ## How it works
 
@@ -27,7 +27,7 @@ Whoever waits starts within a second of the lane being free, in no particular or
 2. If the process is one of the tools above, it replaces itself with a shell that takes a `lockf` lock in `~/.cache/agent-queue`. While it waits it holds a few MB, and tells the agent who it waits for.
 3. With the lock, the shell replaces itself with the tool: same PID, same exit code. When that process ends, however it ends, the kernel drops the lock.
 
-Time in the queue counts against the agent's own deadline, so `bash` and `eval` calls that look like checks get an hour. The price: a check that hangs can hold its lane that long. The waiting message names its PID.
+Time in the queue counts against the agent's own deadline, so `bash` and `eval` calls that name one of these tools, run a `test`, `check`, `typecheck`, `lint` or `build` script with Bun, or `git push` (its hooks may run checks) get an hour. The price: a check that hangs can hold its lane that long. The waiting message names its PID.
 
 ## Development
 

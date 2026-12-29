@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { laneOf } from './gate.ts';
+import { HEAVY } from './index.ts';
 
 const GATE = join(import.meta.dirname, 'gate.ts');
 
@@ -71,6 +72,26 @@ test('a killed check frees the lane while its child lives on', async () => {
 	process.kill(orphan);
 	b.child.stdin.end();
 	expect(await b.child.exited).toBe(0);
+});
+
+test('only calls that may queue get the long deadline', () => {
+	for (const command of [
+		'bunx --bun vitest run',
+		"bun run --filter '*' typecheck",
+		'bun run check:unused',
+		'cd app && bunx --bun vite build',
+		'await sh("bun run test:e2e")',
+		'git -C ../app push -u origin main'
+	])
+		expect(HEAVY.test(command)).toBe(true);
+	for (const command of [
+		'git log --oneline --grep test',
+		'rg "build" src | sort',
+		'cat notes.md; ls build',
+		'const ok = await tab.expect("check the box"); // test',
+		'bun scripts/run.ts; echo test'
+	])
+		expect(HEAVY.test(command)).toBe(false);
 });
 
 test('only one-shot heavy commands are gated', () => {
